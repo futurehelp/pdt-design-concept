@@ -169,6 +169,8 @@
   justify-content: space-between;
   gap: .5rem;
 }
+.sampleLabels span { min-width: 0; overflow-wrap: anywhere; }
+.sampleLabels span:last-child { text-align: right; }
 
 .caption {
   display: flex;

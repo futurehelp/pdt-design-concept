@@ -12,7 +12,7 @@ const photos = [
   { src: "/research-team.webp", caption: "Research in progress", position: "research" },
 ] as const;
 
-const rotationDelay = 7600;
+const rotationDelay = 6400;
 const swipeDistance = 48;
 
 type SlideSelection = {
@@ -91,22 +91,11 @@ export function HeroGallery() {
         setRotationEnabled(false);
       }
     };
-    const pauseForHover = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") setHovered(true);
-    };
-    const resumeAfterHover = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") setHovered(false);
-    };
-
     pauseForKeyboardFocus();
     hero.addEventListener("focusin", pauseForKeyboardFocus);
-    hero.addEventListener("pointerenter", pauseForHover);
-    hero.addEventListener("pointerleave", resumeAfterHover);
     return () => {
       observer.disconnect();
       hero.removeEventListener("focusin", pauseForKeyboardFocus);
-      hero.removeEventListener("pointerenter", pauseForHover);
-      hero.removeEventListener("pointerleave", resumeAfterHover);
     };
   }, []);
 
@@ -161,7 +150,7 @@ export function HeroGallery() {
         {photos.slice(0, enhanced ? photos.length : 1).map((photo, index) => {
           const active = index === currentIndex;
           const previous = index === selection.previousIndex;
-          const duration = reducedMotion ? 0 : 0.68;
+          const duration = reducedMotion ? 0 : 1.5;
           return (
             <motion.img
               key={photo.src}
@@ -188,6 +177,8 @@ export function HeroGallery() {
           aria-roledescription="carousel"
           aria-label="Workplace photography"
           onKeyDown={handleKeyDown}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}
         >
           <button
             className={styles.control}
