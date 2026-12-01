@@ -8,16 +8,15 @@ export default function Home() {
     <>
       <a className="skip" href="#main">Skip to content</a>
 
-      <div className="concept">
-        <div className="wrap">
-          <span className="concept-note">Independent design concept by Drew</span>
-          <a href="https://pdtpartners.com/">Official PDT website</a>
-        </div>
-      </div>
-
       <header className="masthead">
         <div className="wrap">
-          <a className="wordmark" href="#top">PDT Partners</a>
+          <div className="brand-lockup">
+            <a className="wordmark" href="#top">PDT Partners</a>
+            <p className="brand-caption">
+              <span>Independent concept by Drew</span>
+              <a href="https://pdtpartners.com/">Official site</a>
+            </p>
+          </div>
           <SiteNav />
         </div>
       </header>
