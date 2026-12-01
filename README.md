@@ -1,13 +1,23 @@
-# PDT Partners — independent design concept
+# PDT Partners — independent homepage modernization
 
-Drew’s portfolio concept reimagines the PDT Partners homepage around its approach to quantitative research, its culture, and a clear path to open roles. Visit the firm’s website for company information and its recruiting process. [PDT Partners](https://pdtpartners.com/) · [Official careers page](https://pdtpartners.com/careers) · [Open roles on Greenhouse](https://job-boards.greenhouse.io/pdtpartners)
+Drew’s portfolio concept uses slate-blue typography, original black-and-white office photography, and PDT’s official favicon. The homepage introduces PDT’s work and culture and links to its official recruiting and investor destinations.
 
-## Preview locally
+## Run locally
 
-The site uses plain HTML and CSS. From the repository root, start a static server with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local preview](http://127.0.0.1:8000).
+Requires Node.js 22 or newer.
 
-## Deploy on Vercel
+```bash
+npm ci
+npm run dev
+```
 
-Import the GitHub repository from the Vercel dashboard. Use the Other framework preset, the repository root, and a blank build command. The site serves directly from the repository without installing dependencies. [Vercel setup for static projects](https://vercel.com/docs/builds/configure-a-build#skip-build-step)
+Open [the local homepage](http://localhost:3000). To generate the production files in `out/`, run `npm run build`. Run `npm run typecheck` to check the TypeScript types.
 
-Applications go through PDT’s official Greenhouse board. The concept contains no application forms or analytics. Vercel sends `X-Robots-Tag: noindex` and a content security policy that limits the page to inline stylesheets and same-origin images.
+## How it works
+
+- Next.js App Router and TypeScript produce a static export. Vercel serves the pages, assets and runtime bundles.
+- Motion for React adds small hover, press and reveal transitions and respects the browser’s reduced-motion setting.
+- The signal lab uses deterministic illustrative data and renders it entirely in the browser. It progressively enables WebGPU when available and includes a non-GPU fallback.
+- The production build applies a content security policy to the generated HTML. Vercel adds security headers for framing, forms and browser permissions.
+
+Visit [PDT Partners](https://pdtpartners.com/) for official information and the [official Greenhouse board](https://job-boards.greenhouse.io/pdtpartners) for applications.
