@@ -5,48 +5,58 @@ export const metadata: Metadata = {
   description: "How PDT Partners builds, tests, and puts quantitative investing models to work.",
 };
 
+const topics = [
+  { id: "purpose", title: "Purpose and Performance" },
+  { id: "origins", title: "Origin Story" },
+  { id: "freedom", title: "Intellectual Freedom" },
+  { id: "details", title: "Details" },
+  { id: "organization", title: "Organization" },
+] as const;
+
 export default function Work() {
   return (
-    <>
-      <section className="work-intro" aria-labelledby="work-heading">
-        <div className="wrap work-intro-grid">
-          <div>
-            <p className="eyebrow">Quantitative investing</p>
-            <h1 id="work-heading">How PDT Partners works</h1>
-            <p className="lede">An early pioneer in algorithmic trading, PDT uses mathematical models to spot market inefficiencies and anticipate how markets might move.</p>
+    <div className="work-page">
+      <div className="wrap work-reading">
+        <aside className="work-intro">
+          <h1>The Science of <span>Quantitative Investing</span></h1>
+          <p>Ask questions. Test ideas. Keep refining.</p>
+          <nav className="work-index" aria-label="Work topics">
+            <ul>
+              {topics.map(({ id, title }) => (
+                <li key={id}><a href={`#${id}`}>{title}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+
+        <div className="work-topics">
+          <section id="purpose" className="work-topic" aria-labelledby="purpose-title">
+            <h2 id="purpose-title">Purpose and Performance</h2>
+            <p>PDT helped pioneer algorithmic trading in the 1990s. Its researchers build mathematical models to spot market inefficiencies and anticipate price moves. Once a model holds up to testing, teams put it to work on automated systems that trade on electronic markets worldwide, day and night.</p>
+          </section>
+          <section id="origins" className="work-topic" aria-labelledby="origins-title">
+            <h2 id="origins-title">Origin Story</h2>
+            <p>In 1993, mathematician Pete Muller proposed using quantitative models to manage a Morgan Stanley portfolio. That effort became Process Driven Trading. In 2013, it spun out as PDT Partners.</p>
+          </section>
+          <section id="freedom" className="work-topic" aria-labelledby="freedom-title">
+            <h2 id="freedom-title">Intellectual Freedom</h2>
+            <p>People at PDT choose which questions to pursue, set their own goals, and take responsibility for the quality of their work. The firm values curiosity and a supportive culture.</p>
+          </section>
+          <section id="details" className="work-topic" aria-labelledby="details-title">
+            <h2 id="details-title">Details</h2>
+            <p>Researchers explore an idea, test it against data, and ask colleagues to review it. They refine it through repeated experiments before putting it into production.</p>
+          </section>
+          <section id="organization" className="work-topic" aria-labelledby="organization-title">
+            <h2 id="organization-title">Organization</h2>
+            <p>About 250 people work across PDT’s New York and London offices. Research builds models. Technology puts them into production and builds the infrastructure they run on. Business Operations keeps the firm running reliably, efficiently, and ethically, and supports its people.</p>
+          </section>
+
+          <div className="work-resources">
+            <a className="text-link" href="https://pdtpartners.com/work">Watch PDT’s work and history videos</a>
+            <a className="text-link" href="/#signal-lab">Try the Signal Lab</a>
           </div>
-          <img src="/research-team.webp" width="1817" height="866" alt="" fetchPriority="high" />
         </div>
-      </section>
-
-      <div className="wrap work-topics">
-        <section className="work-topic" aria-labelledby="models-title">
-          <h2 id="models-title">From idea to live trading</h2>
-          <p>Researchers explore an idea, test it against data, and ask colleagues to review it. They refine it through repeated experiments. Once a model holds up, teams work together to run it on automated systems that trade in electronic markets worldwide, day and night.</p>
-        </section>
-        <section className="work-topic" aria-labelledby="origins-title">
-          <h2 id="origins-title">Where it started</h2>
-          <p>In 1993, mathematician Pete Muller proposed using quantitative models to manage a Morgan Stanley portfolio. That effort became Process Driven Trading. In 2013, it spun out as PDT Partners.</p>
-        </section>
-        <section className="work-topic" aria-labelledby="freedom-title">
-          <h2 id="freedom-title">Room to choose the question</h2>
-          <p>People at PDT choose which problems to pursue, set their own goals, and take responsibility for the quality of their work. Curiosity and collaboration shape how new ideas are tested.</p>
-        </section>
-        <section className="work-topic" aria-labelledby="teams-title">
-          <h2 id="teams-title">Three teams, one firm</h2>
-          <p>PDT keeps its team to around 250 people across New York and London.</p>
-          <dl className="work-teams">
-            <div><dt>Research</dt><dd>Builds models and tests them against market data.</dd></div>
-            <div><dt>Technology</dt><dd>Puts models into production and builds the infrastructure they run on.</dd></div>
-            <div><dt>Business Operations</dt><dd>Helps the firm run reliably, efficiently, and ethically, and supports the people who work there.</dd></div>
-          </dl>
-        </section>
       </div>
-
-      <div className="wrap work-resources">
-        <a className="text-link" href="https://pdtpartners.com/work">Watch PDT’s work and history videos</a>
-        <a className="text-link" href="/#signal-lab">Try the Signal Lab</a>
-      </div>
-    </>
+    </div>
   );
 }
