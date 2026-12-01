@@ -1,0 +1,272 @@
+.lab {
+  --chart-ink: #172d42;
+  --chart-muted: #506270;
+  --chart-border: #cbd5de;
+  --chart-grid: #e0e7ed;
+  --chart-raw: #617587;
+  --chart-smooth: #1f405e;
+
+  padding: clamp(1.15rem, 3.4vw, 2.4rem);
+  border: 1px solid var(--chart-border);
+  border-top: 3px solid #314b64;
+  background: #fff;
+  color: var(--chart-ink);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .95rem 2rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.44rem, 2.75vw, 2rem);
+  font-weight: 680;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+}
+
+.description {
+  max-width: 58ch;
+  margin: .45rem 0 0;
+  color: var(--chart-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend {
+  margin-block-end: .42rem;
+  padding: 0;
+  color: var(--chart-muted);
+  font-size: .875rem;
+  font-weight: 640;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.choice {
+  position: relative;
+  display: inline-grid;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.choice span {
+  display: grid;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: .45rem .68rem;
+  border: 1px solid var(--chart-border);
+  color: var(--chart-ink);
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.choice:hover span {
+  background: #e9eff4;
+}
+
+.choice input:checked + span {
+  border-color: var(--chart-smooth);
+  background: var(--chart-smooth);
+  color: #fff;
+}
+
+.choice input:focus-visible + span {
+  outline: 2px solid var(--chart-smooth);
+  outline-offset: 2px;
+}
+
+.figure {
+  margin: 1.55rem 0 0;
+}
+
+.graph {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: .55rem 0;
+  padding: .95rem clamp(.65rem, 2.25vw, 1.4rem) .85rem;
+  border: 1px solid var(--chart-grid);
+  background: #f6f8fa;
+  color: var(--chart-muted);
+  font-size: .8125rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.axisTitle {
+  grid-column: 1 / -1;
+  font-weight: 650;
+}
+
+.tickLabels {
+  position: relative;
+}
+
+.tickLabels span {
+  position: absolute;
+  right: .55rem;
+  transform: translateY(-50%);
+}
+
+.plot {
+  position: relative;
+  height: clamp(9.3rem, 23vw, 14.75rem);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.plotLayer {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.canvasPlot[data-gpu-active="false"],
+.svgPlot[data-gpu-active="true"] {
+  visibility: hidden;
+}
+
+.gridline {
+  stroke: var(--chart-grid);
+  stroke-width: 1px;
+}
+
+.baseline {
+  stroke: #bac9d5;
+  stroke-width: 1px;
+  stroke-dasharray: 3px 4px;
+}
+
+.sampleLabels {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.2rem;
+  margin-block-start: .9rem;
+  color: var(--chart-muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: .43rem;
+}
+
+.rawSwatch,
+.smoothSwatch {
+  width: 1.15rem;
+  border-top: 2px solid var(--chart-raw);
+}
+
+.smoothSwatch {
+  border-width: 3px;
+  border-color: var(--chart-smooth);
+}
+
+.rawLine,
+.smoothLine {
+  fill: none;
+  stroke: var(--chart-raw);
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+}
+
+.smoothLine {
+  stroke: var(--chart-smooth);
+  stroke-width: 2.65px;
+}
+
+.summary {
+  margin: 0;
+}
+
+.summary strong {
+  color: var(--chart-ink);
+  font-weight: 740;
+}
+
+@media (max-width: 43rem) {
+  .header {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .canvasPlot[data-gpu-active] {
+    visibility: hidden;
+  }
+
+  .svgPlot[data-gpu-active] {
+    visibility: visible;
+  }
+
+  .choice input:checked + span {
+    outline: 1px solid Highlight;
+  }
+
+  .choice input:focus-visible + span {
+    outline: 2px solid Highlight;
+  }
+
+  .rawLine {
+    stroke: GrayText;
+  }
+
+  .rawSwatch {
+    border-color: GrayText;
+  }
+
+  .smoothLine {
+    stroke: CanvasText;
+  }
+
+  .smoothSwatch {
+    border-color: CanvasText;
+  }
+}
