@@ -5,6 +5,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "out",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/work", "destination": "/#work", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",
