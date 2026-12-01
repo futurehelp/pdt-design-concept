@@ -332,10 +332,13 @@ function useGpuChart(samples: readonly number[]) {
 
 export default function SignalLab() {
   const id = useId();
+  const [controlsReady, setControlsReady] = useState(false);
   const [sampleWindow, setSampleWindow] = useState<SampleWindow>(7);
   const samples = smoothedSamples[sampleWindow];
   const { canvas, gpuActive } = useGpuChart(samples);
   const reduction = Math.round(100 * (1 - averageStep(samples) / rawStep));
+
+  useEffect(() => setControlsReady(true), []);
 
   return (
     <article className={styles.lab} aria-labelledby={`${id}-title`}>
@@ -346,7 +349,7 @@ export default function SignalLab() {
             Explore how a moving average changes a synthetic signal. A wider window softens spikes and makes gradual changes easier to see.
           </p>
         </div>
-        <fieldset className={styles.controls} aria-describedby={`${id}-description`}>
+        <fieldset className={styles.controls} aria-describedby={`${id}-description`} disabled={!controlsReady}>
           <legend>Smoothing window</legend>
           <div className={styles.choices}>
             {windows.map((size) => (
@@ -361,6 +364,7 @@ export default function SignalLab() {
               </label>
             ))}
           </div>
+          <noscript><p className={styles.description}>The chart shows the 7-sample average. Enable JavaScript to change the window.</p></noscript>
         </fieldset>
       </div>
 
