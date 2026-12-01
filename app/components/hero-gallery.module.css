@@ -19,64 +19,26 @@
 .collaboration { object-position: 58% 43%; }
 .research { object-position: 70% 45%; }
 
-.controls {
+.control {
   position: absolute;
   z-index: 1;
   inset-inline-end: max(var(--edge), (100% - var(--content)) / 2);
-  inset-block-end: clamp(1.25rem, 4vw, 3.5rem);
-  display: flex;
-  align-items: center;
-  gap: .12rem;
-  max-width: calc(100% - var(--edge) * 2);
-  padding: .24rem;
-  border: 1px solid #fff5;
-  border-radius: 3rem;
-  background: #0e1d2bea;
-  color: #fff;
-  box-shadow: 0 .5rem 1.5rem #08172539;
-  backdrop-filter: blur(10px);
-}
-
-.control {
+  inset-block-end: clamp(1rem, 3vw, 2.2rem);
   display: grid;
   place-items: center;
-  flex: 0 0 2.75rem;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: inherit;
-  background: transparent;
+  border: 1px solid #ffffff50;
+  border-radius: .35rem;
+  color: #fff;
+  background: #0b1625bd;
   cursor: pointer;
 }
 
-.control:not(:disabled):hover { background: #fff2; }
-.control:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.control:disabled { opacity: .55; cursor: default; }
+.control:hover { background: #0b1625; }
+.control:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
-.caption {
-  display: grid;
-  width: 12rem;
-  min-width: 0;
-  padding: .23rem .55rem .23rem .35rem;
-  color: #fff;
-  font-size: .79rem;
-  line-height: 1.28;
-  font-weight: 600;
-}
-
-.count { color: #c7d6e3; font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.chevron {
-  width: .61rem;
-  height: .61rem;
-  border-block-start: 1.5px solid currentColor;
-  border-inline-end: 1.5px solid currentColor;
-  transform: translateX(-.1rem) rotate(45deg);
-}
-
-.previous { transform: translateX(.1rem) rotate(225deg); }
 .pause { width: .6rem; height: .75rem; border-inline: 2px solid currentColor; }
 .play { width: .7rem; height: .77rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 
@@ -91,20 +53,7 @@
 }
 
 @media (max-width: 43rem) {
-  .controls { inset-inline: var(--edge) auto; inset-block-end: 1rem; }
   .conversation { object-position: 67% 37%; }
   .collaboration { object-position: 51% 32%; }
   .research { object-position: 66% 36%; }
-}
-
-@media (max-width: 30rem) {
-  .controls {
-    inset-inline: var(--edge);
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-radius: .8rem;
-  }
-
-  .caption { grid-row: 1; grid-column: 1 / -1; width: auto; padding-inline: .6rem; }
-  .control { width: 100%; border-radius: .45rem; }
 }

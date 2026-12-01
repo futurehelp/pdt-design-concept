@@ -18,6 +18,7 @@ const swipeDistance = 48;
 type SlideSelection = {
   index: number;
   previousIndex: number | null;
+  queuedIndex: number | null;
   manual: boolean;
 };
 
@@ -29,6 +30,7 @@ export function HeroGallery() {
   const [selection, setSelection] = useState<SlideSelection>({
     index: 0,
     previousIndex: null,
+    queuedIndex: null,
     manual: false,
   });
   const [rotationEnabled, setRotationEnabled] = useState(true);
@@ -38,6 +40,7 @@ export function HeroGallery() {
 
   const currentIndex = readySlides.includes(selection.index) ? selection.index : (readySlides[0] ?? 0);
   const currentPhoto = photos[currentIndex];
+  const previousIndex = reducedMotion ? null : selection.previousIndex;
   const slideNumber = readySlides.indexOf(currentIndex) + 1;
   const canNavigate = readySlides.length > 1;
   const canRotate = canNavigate && !reducedMotion;
@@ -51,24 +54,79 @@ export function HeroGallery() {
     return () => document.removeEventListener("visibilitychange", updateVisibility);
   }, []);
 
-  const markReady = useCallback((index: number) => {
-    setReadySlides((ready) => ready.includes(index) ? ready : [...ready, index].sort((a, b) => a - b));
+  useEffect(() => {
+    let mounted = true;
+    const preload = photos.slice(1).map((photo, offset) => {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = photo.src;
+      void image.decode().then(() => {
+        if (mounted) setReadySlides((ready) => [...ready, offset + 1].sort((a, b) => a - b));
+      }, () => {});
+      return image;
+    });
+    return () => {
+      mounted = false;
+      // Retain the images until the effect is cleaned up so they can finish decoding.
+      preload.length = 0;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+    setSelection((current) => current.previousIndex === null ? current : {
+      index: current.queuedIndex ?? current.index,
+      previousIndex: null,
+      queuedIndex: null,
+      manual: current.queuedIndex !== null || current.manual,
+    });
+  }, [reducedMotion]);
 
   function markFailed(index: number) {
     setReadySlides((ready) => ready.filter((readyIndex) => readyIndex !== index));
+    setSelection((current) => {
+      if (current.index === index) {
+        const fallback = current.previousIndex ?? readySlides.find((readyIndex) => readyIndex !== index);
+        return { index: fallback ?? 0, previousIndex: null, queuedIndex: null, manual: false };
+      }
+      if (current.previousIndex === index) {
+        return { ...current, previousIndex: null, queuedIndex: null };
+      }
+      if (current.queuedIndex === index) return { ...current, queuedIndex: null };
+      return current;
+    });
   }
 
   const move = useCallback((direction: -1 | 1, manual = true) => {
     if (readySlides.length < 2) return;
 
     if (manual) setRotationEnabled(false);
-    setSelection(({ index }) => {
-      const position = Math.max(0, readySlides.indexOf(index));
+    setSelection((current) => {
+      const position = Math.max(0, readySlides.indexOf(current.queuedIndex ?? current.index));
       const nextPosition = (position + direction + readySlides.length) % readySlides.length;
-      return { index: readySlides[nextPosition], previousIndex: readySlides[position], manual };
+      const index = readySlides[nextPosition];
+      if (current.previousIndex !== null && !reducedMotion) {
+        return { ...current, queuedIndex: index };
+      }
+      return {
+        index,
+        previousIndex: reducedMotion ? null : readySlides[position],
+        queuedIndex: null,
+        manual,
+      };
     });
-  }, [readySlides]);
+  }, [readySlides, reducedMotion]);
+
+  function finishTransition(index: number) {
+    setSelection((current) => {
+      if (current.index !== index || current.previousIndex === null) return current;
+      const queued = current.queuedIndex;
+      if (queued !== null && queued !== index && readySlides.includes(queued)) {
+        return { index: queued, previousIndex: index, queuedIndex: null, manual: true };
+      }
+      return { ...current, previousIndex: null, queuedIndex: null };
+    });
+  }
 
   useEffect(() => {
     if (!rotating) return;
@@ -80,10 +138,10 @@ export function HeroGallery() {
     const hero = backdrop.current?.parentElement;
     if (!hero) return;
 
-    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.intersectionRatio >= 0.2), {
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => setHeroVisible(entry.intersectionRatio >= 0.2), {
       threshold: 0.2,
     });
-    observer.observe(hero);
+    observer?.observe(hero);
 
     const pauseForKeyboardFocus = () => {
       const focusedElement = document.activeElement;
@@ -94,7 +152,7 @@ export function HeroGallery() {
     pauseForKeyboardFocus();
     hero.addEventListener("focusin", pauseForKeyboardFocus);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       hero.removeEventListener("focusin", pauseForKeyboardFocus);
     };
   }, []);
@@ -132,7 +190,7 @@ export function HeroGallery() {
     };
   }, [move]);
 
-  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (!canNavigate || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
@@ -147,64 +205,49 @@ export function HeroGallery() {
   return (
     <>
       <div className={styles.backdrop} ref={backdrop} aria-hidden="true">
-        {photos.slice(0, enhanced ? photos.length : 1).map((photo, index) => {
-          const active = index === currentIndex;
-          const previous = index === selection.previousIndex;
-          const duration = reducedMotion ? 0 : 1.5;
-          return (
-            <motion.img
-              key={photo.src}
-              className={`${styles.image} ${styles[photo.position]}`}
-              data-layer={active ? "current" : previous ? "previous" : undefined}
-              src={photo.src}
-              alt=""
-              fetchPriority={index === 0 ? "high" : "low"}
-              decoding={index === 0 ? "auto" : "async"}
-              draggable={false}
-              initial={false}
-              animate={{ opacity: active ? 1 : 0 }}
-              transition={{ duration: active ? duration : 0, delay: previous ? duration : 0, ease: "easeOut" }}
-              onLoad={() => markReady(index)}
-              onError={() => markFailed(index)}
-            />
-          );
-        })}
+        {previousIndex !== null && (
+          <img
+            className={`${styles.image} ${styles[photos[previousIndex].position]}`}
+            data-layer="previous"
+            src={photos[previousIndex].src}
+            alt=""
+            draggable={false}
+            onError={() => markFailed(previousIndex)}
+          />
+        )}
+        <motion.img
+          key={currentPhoto.src}
+          className={`${styles.image} ${styles[currentPhoto.position]}`}
+          data-layer="current"
+          src={currentPhoto.src}
+          alt=""
+          fetchPriority={currentIndex === 0 ? "high" : undefined}
+          draggable={false}
+          initial={previousIndex === null ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reducedMotion ? 0 : 1.35, ease: [0.35, 0, 0.25, 1] }}
+          onAnimationComplete={() => finishTransition(currentIndex)}
+          onError={() => markFailed(currentIndex)}
+        />
       </div>
-      {enhanced && canNavigate && (
-        <div
-          className={styles.controls}
-          role="group"
-          aria-roledescription="carousel"
-          aria-label="Workplace photography"
+      {enhanced && canRotate && (
+        <button
+          className={styles.control}
+          type="button"
+          aria-label={rotationEnabled ? "Pause gallery rotation" : "Play gallery rotation"}
+          aria-keyshortcuts="ArrowLeft ArrowRight"
+          onClick={toggleRotation}
           onKeyDown={handleKeyDown}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
           onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}
         >
-          <button
-            className={styles.control}
-            type="button"
-            aria-label={canRotate
-              ? rotationEnabled ? "Pause gallery rotation" : "Play gallery rotation"
-              : "Gallery rotation disabled by reduced motion"}
-            disabled={!canRotate}
-            onClick={toggleRotation}
-          >
-            <span className={canRotate && rotationEnabled ? styles.pause : styles.play} aria-hidden="true" />
-          </button>
-          <div className={styles.caption} aria-live="off">
-            <span className={styles.count}>{slideNumber} / {readySlides.length}</span>
-            <span>{currentPhoto.caption}</span>
-          </div>
-          <button className={styles.control} type="button" aria-label="Previous photo" onClick={() => move(-1)}>
-            <span className={`${styles.chevron} ${styles.previous}`} aria-hidden="true" />
-          </button>
-          <button className={styles.control} type="button" aria-label="Next photo" onClick={() => move(1)}>
-            <span className={styles.chevron} aria-hidden="true" />
-          </button>
-          <span className={styles.announcement} role="status" aria-atomic="true">
-            {selection.manual ? `Photo ${slideNumber} of ${readySlides.length}. ${currentPhoto.caption}.` : ""}
-          </span>
-        </div>
+          <span className={rotationEnabled ? styles.pause : styles.play} aria-hidden="true" />
+        </button>
+      )}
+      {enhanced && canNavigate && (
+        <span className={styles.announcement} role="status" aria-atomic="true">
+          {selection.manual ? `Photo ${slideNumber} of ${readySlides.length}. ${currentPhoto.caption}.` : ""}
+        </span>
       )}
     </>
   );
