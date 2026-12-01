@@ -6,6 +6,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import styles from "./site-nav.module.css";
 
 const sections = [
+  { id: "work", label: "Work" },
   { id: "culture", label: "Culture" },
   { id: "careers", label: "Careers" },
 ] as const;
@@ -15,14 +16,12 @@ type SectionId = (typeof sections)[number]["id"];
 type NavLinksProps = {
   activeSection: SectionId | null;
   onHome: boolean;
-  onWork: boolean;
   onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-function NavLinks({ activeSection, onHome, onWork, onNavigate }: NavLinksProps) {
+function NavLinks({ activeSection, onHome, onNavigate }: NavLinksProps) {
   return (
     <>
-      <a href="/work" aria-current={onWork ? "page" : undefined} onClick={onNavigate}>Work</a>
       {sections.map(({ id, label }) => (
         <a
           key={id}
@@ -49,7 +48,6 @@ function NavLinks({ activeSection, onHome, onWork, onNavigate }: NavLinksProps) 
 export function SiteNav() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const onWork = pathname === "/work" || pathname === "/work/";
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
   const menu = useRef<HTMLDetailsElement>(null);
   const nav = useRef<HTMLDivElement>(null);
@@ -122,7 +120,7 @@ export function SiteNav() {
   return (
     <div ref={nav} className={styles.navigation}>
       <nav className={styles.desktop} aria-label="Main navigation">
-        <NavLinks activeSection={activeSection} onHome={onHome} onWork={onWork} />
+        <NavLinks activeSection={activeSection} onHome={onHome} />
       </nav>
       <details
         ref={menu}
@@ -138,7 +136,7 @@ export function SiteNav() {
           Menu <span className={styles.menuIcon} aria-hidden="true" />
         </summary>
         <nav className={styles.panel} aria-label="Main navigation">
-          <NavLinks activeSection={activeSection} onHome={onHome} onWork={onWork} onNavigate={closeOnNavigation} />
+          <NavLinks activeSection={activeSection} onHome={onHome} onNavigate={closeOnNavigation} />
         </nav>
       </details>
     </div>
