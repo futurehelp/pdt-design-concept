@@ -1,5 +1,7 @@
+import { HeroGallery } from "./components/hero-gallery";
 import SignalLab from "./components/signal-lab";
 import { MotionLink, Reveal } from "./components/motion-details";
+import { SiteNav } from "./components/site-nav";
 
 export default function Home() {
   return (
@@ -16,23 +18,20 @@ export default function Home() {
       <header className="masthead">
         <div className="wrap">
           <a className="wordmark" href="#top">PDT Partners</a>
-          <nav className="site-nav" aria-label="Main navigation">
-            <a href="#work">Work</a>
-            <a href="#culture">Culture</a>
-            <a href="#careers">Careers</a>
-            <a href="https://pdtpartners.com/contact">Contact</a>
-            <a className="investor" href="https://investors.pdtpartners.com/" aria-label="Investor Login on the official PDT website">Investor Login</a>
-          </nav>
+          <SiteNav />
         </div>
       </header>
 
       <main id="main" tabIndex={-1}>
         <section className="hero" aria-labelledby="headline">
-          <img className="hero-image" src="/people.webp" width="1816" height="866" alt="" fetchPriority="high" />
+          <HeroGallery />
           <div className="wrap hero-copy">
             <h1 id="headline">Purpose-driven people.</h1>
             <p>An independent quantitative investment firm built around scientific research and collaboration.</p>
-            <MotionLink className="button light" href="#work">Explore the work</MotionLink>
+            <div className="hero-actions">
+              <MotionLink className="button light" href="#work">Explore the work</MotionLink>
+              <MotionLink className="button translucent" href="#signal-lab">Try the lab</MotionLink>
+            </div>
           </div>
         </section>
 
