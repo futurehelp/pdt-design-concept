@@ -29,7 +29,8 @@ export default function Home() {
         <div className="wrap">
           <p className="eyebrow">Work</p>
           <h2 id="work-title">The science of quantitative investing</h2>
-          <p className="lede">PDT develops quantitative models to identify market inefficiencies and deploys validated models on automated trading systems.</p>
+          <p className="lede">PDT helped pioneer algorithmic trading in the 1990s. Its researchers build mathematical models to spot market inefficiencies and anticipate price moves.</p>
+          <p className="work-note">Teams test ideas against data, refine them through experiments, and review each other’s work before putting models on automated systems that trade worldwide.</p>
           <div className="teams">
             <article className="team">
               <h3>Research</h3>
@@ -37,15 +38,16 @@ export default function Home() {
             </article>
             <article className="team">
               <h3>Technology</h3>
-              <p>Bring validated models into production and build the systems they run on.</p>
+              <p>Put validated models into production and build the infrastructure behind automated trading.</p>
             </article>
             <article className="team">
               <h3>Business Operations</h3>
-              <p>Support the people and processes that keep the firm operating reliably.</p>
+              <p>Support people and keep the firm running reliably, efficiently, and ethically.</p>
             </article>
           </div>
+          <p className="work-note">PDT began in 1993 when mathematician Pete Muller proposed using quantitative models to manage a portfolio at Morgan Stanley. The firm became independent in 2013 and has about 250 people across New York and London.</p>
           <div className="work-links">
-            <a className="text-link" href="/work">Read about PDT’s work</a>
+            <a className="text-link" href="https://pdtpartners.com/work">Read about PDT’s work and history</a>
             <a className="text-link" href="#signal-lab">Try the Signal Lab</a>
           </div>
         </div>
@@ -63,7 +65,7 @@ export default function Home() {
           <div>
             <p className="eyebrow">Culture</p>
             <h2 id="culture-title">Room to ask better questions</h2>
-            <p className="lede">PDT gives people room to pursue ideas, share feedback, and test their assumptions with colleagues.</p>
+            <p className="lede">People at PDT choose which questions to pursue and take responsibility for the quality of their work. Colleagues share feedback and test their assumptions together.</p>
             <a className="text-link" href="https://pdtpartners.com/culture">More about life at PDT</a>
           </div>
         </Reveal>
