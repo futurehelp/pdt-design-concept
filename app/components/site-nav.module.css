@@ -47,7 +47,7 @@
 }
 
 .desktop a:hover::after,
-.desktop a[aria-current="location"]::after {
+.desktop a[aria-current]::after {
   transform: scaleX(1);
 }
 
@@ -140,8 +140,8 @@
 }
 
 .panel a:hover,
-.panel a[aria-current="location"] { background: color-mix(in srgb, var(--navy) 8%, var(--paper)); }
-.panel a[aria-current="location"] { border-inline-start-color: var(--navy); }
+.panel a[aria-current] { background: color-mix(in srgb, var(--navy) 8%, var(--paper)); }
+.panel a[aria-current] { border-inline-start-color: var(--navy); }
 .panel .investor { border-top: 1px solid var(--line); }
 
 @media (max-width: 46rem) {

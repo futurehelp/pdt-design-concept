@@ -1,11 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import styles from "./site-nav.module.css";
 
 const sections = [
-  { id: "work", label: "Work" },
   { id: "culture", label: "Culture" },
   { id: "careers", label: "Careers" },
 ] as const;
@@ -14,17 +14,20 @@ type SectionId = (typeof sections)[number]["id"];
 
 type NavLinksProps = {
   activeSection: SectionId | null;
+  onHome: boolean;
+  onWork: boolean;
   onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-function NavLinks({ activeSection, onNavigate }: NavLinksProps) {
+function NavLinks({ activeSection, onHome, onWork, onNavigate }: NavLinksProps) {
   return (
     <>
+      <a href="/work" aria-current={onWork ? "page" : undefined} onClick={onNavigate}>Work</a>
       {sections.map(({ id, label }) => (
         <a
           key={id}
-          href={`#${id}`}
-          aria-current={activeSection === id ? "location" : undefined}
+          href={`${onHome ? "" : "/"}#${id}`}
+          aria-current={onHome && activeSection === id ? "location" : undefined}
           onClick={onNavigate}
         >
           {label}
@@ -44,6 +47,9 @@ function NavLinks({ activeSection, onNavigate }: NavLinksProps) {
 }
 
 export function SiteNav() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const onWork = pathname === "/work" || pathname === "/work/";
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
   const menu = useRef<HTMLDetailsElement>(null);
   const nav = useRef<HTMLDivElement>(null);
@@ -98,7 +104,7 @@ export function SiteNav() {
       window.removeEventListener("hashchange", scheduleUpdate);
       document.removeEventListener("pointerdown", closeOnOutsidePress);
     };
-  }, []);
+  }, [onHome]);
 
   function closeOnEscape(event: KeyboardEvent<HTMLDetailsElement>) {
     if (event.key !== "Escape" || !event.currentTarget.open) return;
@@ -116,7 +122,7 @@ export function SiteNav() {
   return (
     <div ref={nav} className={styles.navigation}>
       <nav className={styles.desktop} aria-label="Main navigation">
-        <NavLinks activeSection={activeSection} />
+        <NavLinks activeSection={activeSection} onHome={onHome} onWork={onWork} />
       </nav>
       <details
         ref={menu}
@@ -132,7 +138,7 @@ export function SiteNav() {
           Menu <span className={styles.menuIcon} aria-hidden="true" />
         </summary>
         <nav className={styles.panel} aria-label="Main navigation">
-          <NavLinks activeSection={activeSection} onNavigate={closeOnNavigation} />
+          <NavLinks activeSection={activeSection} onHome={onHome} onWork={onWork} onNavigate={closeOnNavigation} />
         </nav>
       </details>
     </div>
